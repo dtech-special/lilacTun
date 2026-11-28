@@ -74,6 +74,10 @@ class LilacPlatform(private val service: LilacVpnService) : PlatformInterface {
         return pfd.detachFd()
     }
 
+    override fun sendNotification(notification: io.nekohasekai.libbox.Notification) {
+    // VPN-уведомления управляются LilacVpnService.
+    }
+
     override fun usePlatformDefaultInterfaceMonitor(): Boolean = true
 
     override fun startDefaultInterfaceMonitor(listener: InterfaceUpdateListener) {
