@@ -28,6 +28,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.net.Socket
+import io.nekohasekai.libbox.SetupOptions
 
 class LilacVpnService : VpnService() {
 
