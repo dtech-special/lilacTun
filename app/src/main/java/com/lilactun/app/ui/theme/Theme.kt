@@ -105,7 +105,6 @@ fun buildColorScheme(palette: AccentPalette, dark: Boolean): ColorScheme {
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LilacTheme(settings: AppSettings, content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
