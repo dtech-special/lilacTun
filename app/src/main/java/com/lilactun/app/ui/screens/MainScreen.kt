@@ -29,11 +29,10 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularWavyProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -102,7 +101,6 @@ fun LilacRoot(onConnect: (String?) -> Unit, onDisconnect: () -> Unit) {
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MainScreen(snackbar: SnackbarHostState, onConnect: (String?) -> Unit, onDisconnect: () -> Unit) {
     val connection by VpnStateRepository.connection.collectAsStateWithLifecycle()
@@ -186,7 +184,7 @@ fun MainScreen(snackbar: SnackbarHostState, onConnect: (String?) -> Unit, onDisc
                     Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_server))
                 }
             }
-            if (pinging) LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
+            if (pinging) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
 
         if (servers.isEmpty()) {
@@ -223,7 +221,6 @@ fun MainScreen(snackbar: SnackbarHostState, onConnect: (String?) -> Unit, onDisc
     if (showAdd) AddServerSheet(onDismiss = { showAdd = false }, snackbar = snackbar)
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ConnectHero(state: ConnectionState, onClick: () -> Unit) {
     val connected = state == ConnectionState.CONNECTED
@@ -250,7 +247,7 @@ private fun ConnectHero(state: ConnectionState, onClick: () -> Unit) {
         label = "heroContent"
     )
     Box(Modifier.size(224.dp), contentAlignment = Alignment.Center) {
-        if (connecting) CircularWavyProgressIndicator(modifier = Modifier.size(224.dp))
+        if (connecting) CircularProgressIndicator(modifier = Modifier.size(224.dp))
         Surface(
             onClick = onClick,
             shape = RoundedCornerShape(corner),
