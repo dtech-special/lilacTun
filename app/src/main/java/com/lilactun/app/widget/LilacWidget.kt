@@ -47,7 +47,8 @@ private val LilacColors = ColorProviders(
 )
 
 class LilacWidget : GlanceAppWidget() {
-
+    
+    @OptIn(ExperimentalGlanceApi::class)
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         VpnStateRepository.init(context)
         VpnStateRepository.awaitLoaded()
