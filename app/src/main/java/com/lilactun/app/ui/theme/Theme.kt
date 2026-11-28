@@ -117,9 +117,8 @@ fun LilacTheme(settings: AppSettings, content: @Composable () -> Unit) {
             if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         else -> buildColorScheme(settings.palette, dark)
     }
-    MaterialExpressiveTheme(
+    MaterialTheme(
         colorScheme = scheme,
-        motionScheme = MotionScheme.expressive(),
         typography = rememberLilacTypography(),
         content = content
     )
