@@ -12,6 +12,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 /** Строит JSON-конфиг sing-box (tun-инбаунд, платформенный openTun) из профиля и настроек. */
 object SingBoxConfigGenerator {
@@ -42,8 +43,8 @@ object SingBoxConfigGenerator {
         put("tag", "tun-in")
         put("mtu", s.mtu)
         putJsonArray("address") {
-            add(TUN_ADDRESS_V4)
-            if (s.ipv6) add(TUN_ADDRESS_V6)
+            add(JsonPrimitive(TUN_ADDRESS_V4))
+            if (s.ipv6) add(JsonPrimitive(TUN_ADDRESS_V6))
         }
         put("auto_route", true)
         put("strict_route", false)
@@ -73,7 +74,7 @@ object SingBoxConfigGenerator {
             putJsonArray("rules") {
                 if (!ipLiteral.matches(server.host)) {
                     add(buildJsonObject {
-                        putJsonArray("domain") { add(server.host) }
+                        putJsonArray("domain") { add(JsonPrimitive(server.host)) }
                         put("server", "dns-local")
                     })
                 }
@@ -127,7 +128,12 @@ object SingBoxConfigGenerator {
             }
             ServerType.WIREGUARD -> {
                 put("type", "wireguard")
-                putJsonArray("local_address") { server.localAddress.split(",").map { it.trim() }.filter { it.isNotEmpty() }.forEach { add(it) } }
+                putJsonArray("local_address") {
+                    server.localAddress.split(",")
+                        .map { it.trim() }
+                        .filter { it.isNotEmpty() }
+                        .forEach { add(JsonPrimitive(it)) }
+                }
                 put("private_key", server.privateKey)
                 put("peer_public_key", server.publicKey)
                 if (server.preSharedKey.isNotEmpty()) put("pre_shared_key", server.preSharedKey)
