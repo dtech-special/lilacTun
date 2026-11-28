@@ -100,7 +100,14 @@ class LilacVpnService : VpnService() {
                 showForeground(getString(R.string.notif_connecting), true)
                 try {
                     val config = SingBoxConfigGenerator.generate(server, VpnStateRepository.settings.value)
-                    Libbox.setup(filesDir.absolutePath, cacheDir.absolutePath, cacheDir.absolutePath, false)
+                    val options = SetupOptions().apply {
+                        basePath = filesDir.absolutePath
+                        workingPath = cacheDir.absolutePath
+                        tempPath = cacheDir.absolutePath
+                        fixAndroidStack = false
+                    }
+
+                    Libbox.setup(options)
                     val p = LilacPlatform(this@LilacVpnService)
                     val service = Libbox.newService(config, p)
                     service.start()
