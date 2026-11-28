@@ -109,35 +109,35 @@ class LilacPlatform(private val service: LilacVpnService) : PlatformInterface {
     override fun usePlatformInterfaceGetter(): Boolean = true
 
     override fun getInterfaces(): NetworkInterfaceIterator {
-        val javaInterfaces = NetworkInterface.getNetworkInterfaces()?.toList().orEmpty()
-        val result = ArrayList<LibboxInterface>()
-        for (network in cm.allNetworks) {
-            val lp = cm.getLinkProperties(network) ?: continue
-            val caps = cm.getNetworkCapabilities(network) ?: continue
-            val ifc = javaInterfaces.find { it.name == lp.interfaceName } ?: continue
-            result.add(LibboxInterface().apply {
-                name = ifc.name
-                index = ifc.index
-                mtu = runCatching { ifc.mtu }.getOrDefault(1500)
-                type = when {
-                    caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> Libbox.InterfaceTypeWIFI
-                    caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> Libbox.InterfaceTypeCellular
-                    caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> Libbox.InterfaceTypeEthernet
-                    else -> Libbox.InterfaceTypeOther
-                }
-                dnsServer = StringArray(lp.dnsServers.mapNotNull { it.hostAddress }.iterator())
-                addresses = StringArray(ifc.interfaceAddresses.map { "${it.address.hostAddress?.substringBefore('%')}/${it.networkPrefixLength}" }.iterator())
-                var f = 0
-                if (ifc.isUp) f = f or 1
-                if (ifc.supportsMulticast()) f = f or 16
-                if (ifc.isLoopback) f = f or 4
-                if (ifc.isPointToPoint) f = f or 8
-                flags = f
-                metered = !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
-            })
-        }
-        return InterfaceArray(result.iterator())
+    val javaInterfaces = NetworkInterface.getNetworkInterfaces()?.toList().orEmpty()
+    val result = ArrayList<LibboxInterface>()
+
+    for (network in cm.allNetworks) {
+        val lp = cm.getLinkProperties(network) ?: continue
+        val ifc = javaInterfaces.find { it.name == lp.interfaceName } ?: continue
+
+        result.add(LibboxInterface().apply {
+            name = ifc.name
+            index = ifc.index
+            mtu = runCatching { ifc.mtu }.getOrDefault(1500)
+
+            addresses = StringArray(
+                ifc.interfaceAddresses.map {
+                    "${it.address.hostAddress?.substringBefore('%')}/${it.networkPrefixLength}"
+                }.iterator()
+            )
+
+            var f = 0
+            if (ifc.isUp) f = f or 1
+            if (ifc.supportsMulticast()) f = f or 16
+            if (ifc.isLoopback) f = f or 4
+            if (ifc.isPointToPoint) f = f or 8
+            flags = f
+        })
     }
+
+    return InterfaceArray(result.iterator())
+}
 
     override fun underNetworkExtension(): Boolean = false
     override fun includeAllNetworks(): Boolean = false
