@@ -1,0 +1,70 @@
+# Собирает libbox.aar из официального SagerNet/sing-box и публикует его
+# как asset релиза "libbox-<тег>" в ЭТОМ репозитории.
+# Запускается только вручную (Actions -> Build libbox -> Run workflow), один раз на версию ядра.
+name: Build libbox
+
+on:
+  workflow_dispatch:
+    inputs:
+      singbox_tag:
+        description: "Тег SagerNet/sing-box"
+        required: true
+        default: "v1.10.7"
+
+permissions:
+  contents: write
+
+jobs:
+  libbox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      TAG: ${{ inputs.singbox_tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Пропустить, если ядро этой версии уже опубликовано
+        id: exists
+        run: |
+          if gh release view "libbox-$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+            echo "libbox-$TAG уже существует, сборка не нужна."
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Клонировать sing-box
+        if: steps.exists.outputs.found == 'false'
+        run: git clone --depth 1 --branch "$TAG" https://github.com/SagerNet/sing-box.git sing-box
+
+      - uses: actions/setup-go@v5
+        if: steps.exists.outputs.found == 'false'
+        with:
+          go-version: "1.23"
+          cache: false
+
+      - uses: actions/setup-java@v4
+        if: steps.exists.outputs.found == 'false'
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Установить Android NDK
+        if: steps.exists.outputs.found == 'false'
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;26.2.11394342" "platforms;android-34"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/26.2.11394342" >> "$GITHUB_ENV"
+
+      - name: Собрать libbox.aar
+        if: steps.exists.outputs.found == 'false'
+        working-directory: sing-box
+        run: go run ./cmd/internal/build_libbox -target android
+
+      - name: Опубликовать релиз с libbox.aar
+        if: steps.exists.outputs.found == 'false'
+        run: |
+          ls -lh sing-box/libbox.aar
+          gh release create "libbox-$TAG" sing-box/libbox.aar \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "libbox $TAG" \
+            --notes "libbox.aar, собранный из SagerNet/sing-box $TAG. Используется workflow Build APK."

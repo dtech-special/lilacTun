@@ -8,3 +8,6 @@
 /captures
 .externalNativeBuild
 .cxx
+
+# ядро собирается отдельным workflow и не коммитится (>100 МБ)
+app/libs/*.aar
