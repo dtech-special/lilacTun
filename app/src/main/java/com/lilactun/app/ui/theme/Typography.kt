@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import kotlin.math.roundToInt
+import androidx.compose.ui.text.ExperimentalTextApi
 
 /**
  * Вариативный шрифт Google Sans Flex (res/font/google_sans_flex.ttf).
@@ -26,6 +27,7 @@ object FlexFont {
     private fun resId(context: Context): Int =
         context.resources.getIdentifier("google_sans_flex", "font", context.packageName)
 
+    @OptIn(ExperimentalTextApi::class)
     fun family(context: Context, weight: Int, round: Float): FontFamily {
         val id = resId(context)
         if (id == 0) return FontFamily.Default
